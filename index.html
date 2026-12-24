@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Brigade Gateway</title>
+<meta name="claude:search" content="Interactive 3D walkthrough of a furnished apartment, titled Brigade Gateway, by architect Ashwini Mani. Visitors walk room to room in first person, take a guided tour, look down into a cut-away 3D model, open a floor plan and compare each room with its photograph. Walnut, cream and brass look. Also: virtual house tour, 3D floor plan, apartment walkthrough.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,300..800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffdf9,#21130b);--ink:light-dark(#2b170c,#fbeeda);--soft:light-dark(#6d5443,#d3b99f);--line:light-dark(#dccbb8,#54382a);--wood:#5b2f17;--deep:#2b170c;--brass:#e0ae5e;--wash:light-dark(#f1e5d5,#33201400)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:16px/1.5 "Anek Latin",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3,p{margin:0}h1,h2{font-stretch:116%;line-height:1.1;text-wrap:balance}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+header{background:var(--wood);color:#fff;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 24px;padding:6px max(16px,2vw)}
+h1{font-size:21px;font-weight:700;padding-block:8px}
+.name{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px}.name p{font-size:16px;color:#f3dfc6}
+[role=tablist]{display:flex;gap:4px}
+[role=tab]{padding:6px 14px;font-weight:600;border-bottom:3px solid transparent}
+[role=tab][aria-selected=true]{border-color:var(--brass)}[role=tab]:hover{background:#ffffff1c}
+main{flex:1;position:relative;overflow:hidden}
+#stage{position:absolute;inset:0;background:#e9dccb}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline-offset:-4px}canvas:active{cursor:grabbing}
+.over{position:absolute;color:#fff}
+#wait{inset:0;display:grid;place-content:center;gap:14px;justify-items:center;background:var(--deep);text-align:center;padding:20px;z-index:5}
+#wait i{display:block;width:220px;height:5px;background:#ffffff30}#wait b{display:block;height:100%;width:8%;background:var(--brass)}
+#tags{inset:0;overflow:hidden;pointer-events:none}.tag{position:absolute;left:0;top:0;pointer-events:auto;background:#fffaf1;color:#2b170c;font-weight:650;font-size:15px;padding:2px 10px;min-height:32px;border-radius:3px;box-shadow:0 2px 8px #0004;white-space:nowrap}.tag:hover{background:var(--brass)}
+#where::before{content:'';position:absolute;z-index:-1;left:-40px;top:-30px;width:460px;height:170px;background:radial-gradient(closest-side at 35% 42%,#1a0d0699,transparent)}
+#where{isolation:isolate;left:max(16px,2vw);top:16px;text-shadow:0 1px 10px #000a,0 0 2px #0008;pointer-events:none;max-width:min(60vw,420px)}
+#where h2{font-size:clamp(26px,3.4vw,38px);font-weight:700}
+#where p{font-size:15px}
+.chip{background:#2b170ce0;border-radius:3px;padding:8px 14px;font-weight:600;color:#fff}
+.chip:hover{background:#4a2817}.chip[aria-pressed=true]{background:var(--brass);color:#2b170c}
+#side{right:max(12px,1.4vw);top:12px;width:190px;display:grid;gap:8px}
+#mini{display:block;background:#fffaf1;border-radius:3px;padding:6px;min-height:0;box-shadow:0 2px 14px #0005}
+#mini svg{display:block;height:min(300px,34vh);width:100%}
+#shot{display:block;padding:0;border-radius:3px;overflow:hidden;background:#fffaf1;color:#2b170c;font-weight:600;font-size:14px;text-align:left;box-shadow:0 2px 14px #0005}
+#shot img{display:block;width:100%;height:112px;object-fit:cover}#shot span{display:block;padding:6px 10px}
+#foot{left:0;right:0;bottom:0;padding:44px max(12px,1.4vw) 14px;display:flex;align-items:end;justify-content:space-between;gap:16px;background:linear-gradient(transparent,#1a0d06a6);pointer-events:none}
+#foot>*{pointer-events:auto}
+.pad{display:grid;grid-template-columns:repeat(3,54px);gap:5px;flex:none}
+.pad button{width:54px;height:50px;background:#2b170cd9;border-radius:3px;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.pad button:hover{background:#5b2f17}.pad button.on{background:var(--brass);color:#2b170c}
+.pad svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.acts{margin-left:auto;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+#hint{font-size:14px;color:#fff;width:100%;text-align:right;text-shadow:0 1px 4px #000}
+#cmp{inset:0;z-index:4;background:var(--deep)}#cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#cmp .chip{position:absolute;right:16px;top:16px}
+.sheet{position:absolute;inset:0;overflow:auto;background:var(--bg);padding:clamp(20px,3vw,44px) max(16px,4vw) 40px}
+.sheet h2{font-size:clamp(30px,3.6vw,42px);font-weight:700}
+.note{color:var(--soft);max-width:68ch;margin-top:8px}
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);max-width:1240px;margin:auto}
+#big svg{display:block;width:100%;max-height:calc(100vh - 130px);min-height:420px}
+.plan .fl{cursor:pointer}.plan .fl:hover{fill:#f6cf8e}
+ul{list-style:none;margin:20px 0 0;padding:0}
+li button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;width:100%;text-align:left;padding:11px 0;border-top:1px solid var(--line)}
+li button:hover{color:light-dark(#9a4d1c,#f0c27b)}li b{font-size:18px;font-weight:650}li span{font-variant-numeric:tabular-nums}li small{grid-column:1/-1;font-size:14.5px;color:var(--soft)}
+#pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:26px 20px;max-width:1240px;margin:26px auto 0}
+#pics button{text-align:left;padding:0;font-weight:600}#pics img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;margin-bottom:8px;background:var(--line)}#pics button:hover{color:light-dark(#9a4d1c,#f0c27b)}
+.in{max-width:1240px;margin:auto}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}#big svg{max-height:none}}
+@media(max-width:640px){header{padding-bottom:0}h1{font-size:18px;padding-block:6px 0}[role=tablist]{width:100%;gap:0}[role=tab]{flex:1;padding-inline:4px}#side{width:104px}#mini{padding:4px}#mini svg{height:170px}#shot img{height:66px}#shot span{font-size:13px;padding:4px 7px}#where{max-width:58vw}.pad{grid-template-columns:repeat(3,50px)}.pad button{width:50px}#foot{align-items:end;gap:10px}.acts{flex-direction:column;align-items:stretch}#hint{display:none}}
+@media(max-height:560px){#shot{display:none}}
+</style></head><body>
+<header><div class="name"><h1>Brigade Gateway</h1><p>Architect: Ashwini Mani</p></div><div role="tablist" aria-label="Views"><button role="tab" id="t-walk" aria-selected="true">Walk</button><button role="tab" id="t-model" aria-selected="false">Model</button><button role="tab" id="t-plan" aria-selected="false">Plan</button><button role="tab" id="t-photos" aria-selected="false">Photos</button></div></header>
+<main>
+<div id="stage"><canvas id="view" tabindex="0" aria-label="3D view of the home. Drag to look, use W A S D or the arrow keys to walk."></canvas>
+<div class="over" id="tags" hidden></div>
+<div class="over" id="where" aria-live="polite"><h2 id="room">Living room</h2><p id="sub"></p></div>
+<div class="over" id="side"><button id="mini" aria-label="Open the floor plan"></button><button id="shot"><img id="shotimg" alt=""><span>Compare with photo</span></button></div>
+<div class="over" id="foot"><div class="pad" id="pad">
+<button data-k="tl" aria-label="Turn left"><svg viewBox="0 0 24 24"><path d="M4 9h10a6 6 0 0 1 6 6v4M8 5 4 9l4 4"/></svg></button><button data-k="f" aria-label="Walk forward"><svg viewBox="0 0 24 24"><path d="M12 20V4M5 11l7-7 7 7"/></svg></button><button data-k="tr" aria-label="Turn right"><svg viewBox="0 0 24 24"><path d="M20 9H10a6 6 0 0 0-6 6v4M16 5l4 4-4 4"/></svg></button>
+<button data-k="l" aria-label="Step left"><svg viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></svg></button><button data-k="b" aria-label="Walk backward"><svg viewBox="0 0 24 24"><path d="M12 4v16M5 13l7 7 7-7"/></svg></button><button data-k="r" aria-label="Step right"><svg viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></svg></button></div>
+<div class="acts"><p id="hint">Drag to look. Click the floor to walk there, or use W A S D and the arrow keys.</p><button class="chip" id="tour" aria-pressed="false">Guided tour</button><button class="chip" id="eve" aria-pressed="false">Evening light</button></div></div>
+<div class="over" id="cmp" hidden><img id="cmpimg" alt=""><button class="chip" id="cmpx">Back to 3D</button></div>
+<div class="over" id="wait"><p id="msg">Building the rooms</p><i><b id="bar"></b></i></div></div>
+<section class="sheet" id="plan" hidden><div class="cols"><div id="big"></div><div><h2>Floor plan</h2><p class="note">Drawn from the photographs, not from a survey. Sizes are estimates. The kitchen, the small room by the front door and bathrooms 2 and 3 are mostly assumed. Choose a room to stand in it.</p><ul id="list"></ul></div></div></section>
+<section class="sheet" id="photos" hidden><div class="in"><h2>Photographs</h2><p class="note">Choose a photo to stand where it was taken.</p></div><div id="pics"></div></section>
+</main>
+<script src="house.js"></script><script src="app.js"></script>
+</body></html>
